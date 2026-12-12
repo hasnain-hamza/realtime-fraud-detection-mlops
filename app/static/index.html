@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sentinel — Fraud Detection Dashboard</title>
+<style>body{font-family:system-ui,Arial,sans-serif;max-width:900px;margin:24px auto;padding:0 16px;background:#0f172a;color:#e2e8f0}h1{color:#38bdf8}.card{background:#1e293b;border-radius:12px;padding:16px;margin:14px 0}label{display:block;margin:8px 0 2px}input,select{width:100%;padding:8px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff}button{background:#0284c7;color:#fff;border:0;padding:10px 16px;border-radius:8px;cursor:pointer;margin-top:10px}button:hover{background:#0369a1}.fraud{color:#f87171;font-weight:700}.legit{color:#4ade80;font-weight:700}table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #334155;padding:6px;text-align:left;font-size:14px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:640px){.grid{grid-template-columns:1fr}}</style></head>
+<body><h1>🛡️ Sentinel — Real-Time Fraud Detection</h1><p>Scores transactions in milliseconds, explains why, and watches for model drift. Synthetic demo data only — no real bank data.</p>
+<div class="grid"><div class="card"><h2>Score a transaction</h2>
+<label>Amount (PKR)</label><input id="amount" type="number" value="2500">
+<label>Merchant</label><select id="merchant"><option>grocery</option><option>electronics</option><option>travel</option><option>fashion</option><option>fuel</option><option>online_marketplace</option><option>restaurant</option><option>crypto</option></select>
+<label>Country</label><input id="country" value="PK"><label>Home country</label><input id="home" value="PK">
+<label>Device</label><select id="device"><option>pos</option><option>mobile</option><option>desktop</option></select>
+<label>Hour (0–23)</label><input id="hour" type="number" value="14">
+<label>Transactions last 1h</label><input id="v1" type="number" value="1"><label>Transactions last 24h</label><input id="v24" type="number" value="4">
+<label>Average amount (30 days)</label><input id="avg" type="number" value="3000">
+<button onclick="score()">Score transaction</button><button onclick="loadFraud()">Load fraud example</button>
+<div id="result"></div></div>
+<div class="card"><h2>Live stats</h2><div id="stats">Loading…</div><button onclick="refresh()">Refresh stats &amp; drift</button><h2>Drift</h2><div id="drift">Loading…</div></div></div>
+<div class="card"><h2>Recent decisions</h2><div id="recent"></div></div>
+<script>
+async function api(p,m){const r=await fetch(p,{method:m||'GET',headers:{'Content-Type':'application/json'},body:m?undefined:undefined});return r.json();}
+async function score(){const b={amount:+amount.value,currency:'PKR',merchant_category:merchant.value,country:country.value,home_country:home.value,device:device.value,hour:+hour.value,velocity_1h:+v1.value,velocity_24h:+v24.value,avg_amount_30d:+avg.value};const r=await fetch('/predict',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});const d=await r.json();result.innerHTML=r.ok?`<p class="${d.label}"> ${d.label.toUpperCase()} — ${(d.fraud_probability*100).toFixed(1)}% fraud probability (${d.risk_band} risk, ${d.latency_ms} ms)</p><p>Top reasons: ${d.top_features.map(f=>f.feature+' ('+f.contribution+')').join(', ')}</p>`:`<p class="fraud">Error: ${d.detail||'invalid input'}</p>`;refresh();}
+function loadFraud(){amount.value=250000;merchant.value='crypto';country.value='CN';device.value='mobile';hour.value=2;v1.value=12;v24.value=45;avg.value=3000;}
+async function refresh(){const s=await api('/stats');stats.innerHTML=`Total scored: <b>${s.total_scored}</b> · Flagged: <b>${s.flagged_fraud}</b> · Fraud rate: <b>${(s.fraud_rate*100).toFixed(1)}%</b> · Avg probability: <b>${s.avg_probability}</b>`;recent.innerHTML='<table><tr><th>ID</th><th>Amount</th><th>Prob.</th><th>Label</th></tr>'+s.recent.map(x=>`<tr><td>${x.id}</td><td>${x.amount}</td><td>${x.fraud_probability}</td><td>${x.label}</td></tr>`).join('')+'</table>';const d=await api('/drift');drift.innerHTML=`Drift score: <b>${d.drift_score}</b> · Alert: <b>${d.alert?'⚠️ YES':'No'}</b> · Recent: ${d.n_recent}<br>`+Object.entries(d.per_feature).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([k,v])=>`${k}: ${v}`).join('<br>');}
+refresh();
+</script></body></html>
