@@ -1,0 +1,11 @@
+services:
+  sentinel:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - FRAUD_THRESHOLD=0.50
+      - HIGH_RISK_THRESHOLD=0.80
+    volumes:
+      - ./data:/app/data
+      - ./models:/app/models
