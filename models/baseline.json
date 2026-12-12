@@ -1,0 +1,29 @@
+{
+  "feature_means": {
+    "log_amount": 7.62881178382717,
+    "amount_vs_avg": 3.23172068774532,
+    "hour": 11.112,
+    "is_night": 0.2995,
+    "is_weekend_hour": 0.312,
+    "merchant_risk": 0.3055625,
+    "country_mismatch": 0.0975,
+    "country_risk": 0.2083125,
+    "device_risk": 0.18588749999999998,
+    "velocity_1h": 1.57425,
+    "velocity_24h": 6.34325
+  },
+  "feature_stds": {
+    "log_amount": 1.0287066474789908,
+    "amount_vs_avg": 6.171599116153334,
+    "hour": 7.185253159474719,
+    "is_night": 0.45809629233738974,
+    "is_weekend_hour": 0.4633677561282775,
+    "merchant_risk": 0.2592855392062203,
+    "country_mismatch": 0.29667449155342734,
+    "country_risk": 0.08965091558604604,
+    "device_risk": 0.102538240995575,
+    "velocity_1h": 1.8197018344200095,
+    "velocity_24h": 5.232807564420037
+  },
+  "n": 4000
+}
